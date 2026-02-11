@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Insurance Simulator - Vakuutusyhtiön Johtaja</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0f;
+      color: #fff;
+      min-height: 100vh;
+    }
+    .game-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      padding: 25px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .company-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .year-banner {
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      color: #0a0a0f;
+      padding: 8px 25px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .stats-row {
+      display: flex;
+      gap: 25px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #00ff88;
+    }
+    .stat-value.danger { color: #ff4757; }
+    .stat-value.warning { color: #ffa502; }
+    .stat-label {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+    }
+    .progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00d9ff);
+      transition: width 0.5s;
+    }
+    .scenario-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+    .scenario-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .scenario-icon {
+      font-size: 1.8rem;
+    }
+    .scenario-description {
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
+    }
+    .option-btn {
+      background: rgba(255,255,255,0.05);
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: left;
+    }
+    .option-btn:hover {
+      background: rgba(0, 217, 255, 0.1);
+      border-color: #00d9ff;
+      transform: translateY(-2px);
+    }
+    .option-btn.ai-option {
+      border-color: rgba(0, 255, 136, 0.4);
+    }
+    .option-btn.ai-option:hover {
+      background: rgba(0, 255, 136, 0.1);
+      border-color: #00ff88;
+    }
+    .option-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ai-badge {
+      background: linear-gradient(135deg, #00ff88, #00d9ff);
+      color: #0a0a0f;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .option-desc {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+    }
+    .option-stats {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      gap: 15px;
+      font-size: 0.85rem;
+    }
+    .option-stat {
+      color: #00ff88;
+    }
+    .option-stat.negative { color: #ff4757; }
+    .result-card {
+      background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 217, 255, 0.1) 100%);
+      border: 2px solid #00ff88;
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 20px;
+      animation: slideIn 0.5s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .result-icon {
+      font-size: 2.5rem;
+    }
+    .result-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .result-comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .comparison-box {
+      background: rgba(0,0,0,0.3);
+      border-radius: 15px;
+      padding: 20px;
+    }
+    .comparison-box.ai {
+      border: 2px solid #00ff88;
+    }
+    .comparison-box.human {
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    .comparison-label {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 10px;
+    }
+    .comparison-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+    .comparison-value.positive { color: #00ff88; }
+    .comparison-value.negative { color: #ff4757; }
+    .continue-btn {
+      background: linear-gradient(135deg, #00ff88, #00d9ff);
+      color: #0a0a0f;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: block;
+      margin: 20px auto 0;
+    }
+    .continue-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 40px rgba(0, 255, 136, 0.3);
+    }
+    .game-over {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .game-over h2 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #ff4757, #ffa502);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .game-over.win h2 {
+      background: linear-gradient(135deg, #00ff88, #00d9ff);
+    }
+    .final-score {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: #00ff88;
+      margin: 30px 0;
+    }
+    .final-stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+    .final-stat {
+      text-align: center;
+    }
+    .final-stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .final-stat-label {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.6);
+    }
+    .restart-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 30px;
+    }
+    @media (max-width: 600px) {
+      .result-comparison { grid-template-columns: 1fr; }
+      .stats-row { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="header">
+      <div>
+        <div class="company-name">🏢 Vakuutusyhtiö OY</div>
+        <div style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Simulaattori 2025-2030</div>
+      </div>
+      <div class="year-banner"><span id="year">2025</span></div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-value" id="money">€10M</div><div class="stat-label">Tulos</div></div>
+        <div class="stat"><div class="stat-value" id="customers">100K</div><div class="stat-label">Asiakasta</div></div>
+        <div class="stat"><div class="stat-value" id="fraud">2%</div><div class="stat-label">Petokset</div></div>
+        <div class="stat"><div class="stat-value" id="satisfaction">75%</div><div class="stat-label">Tyytyväisyys</div></div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width: 0%"></div></div>
+    <div id="game-content"></div>
+  </div>
+
+  <script>
+    const state = {
+      year: 2025,
+      money: 10000000,
+      customers: 100000,
+      fraudRate: 0.02,
+      satisfaction: 75,
+      yearProgress: 0,
+      totalScenarios: 0,
+      goodDecisions: 0,
+      totalFraudCaught: 0,
+      currentScenario: 'intro',
+      scenarios: [
+        { id: 'intro', title: 'Tervetuloa Johtajaksi!', icon: '🎯',
+          description: 'Olet juuri nimitetty Vakuutusyhtiö OY:n toimitusjohtajaksi. Sinulla on 5 vuotta aikaa nostaa yhtiö markkinajohtajaksi.',
+          options: [{ title: 'Aloita Simulaatio', desc: 'Ensimmäinen vuosi alkaa nyt', money: 0, customers: 0, fraud: 0, satisfaction: 0, next: 'ai_investment' }]
+        },
+        { id: 'ai_investment', title: 'AI-Investointi', icon: '🤖',
+          description: 'Teknologiajohtaja esittää suunnitelman: investoida €2M tekoälyagentteihin.',
+          options: [
+            { title: 'Investoi AI:han (€2M)', desc: 'Modernisoi toiminta heti', ai: true, money: -2000000, customers: 5000, fraud: -0.005, satisfaction: 5, result: 'Päätit investoida tekoälyyn. Käsittelyaika putoaa 14 päivästä 3 minuuttiin!', next: 'fraud_crisis' },
+            { title: 'Odota ja Katso', desc: 'Pidä nykyinen järjestelmä', ai: false, money: 0, customers: -2000, fraud: 0.002, satisfaction: -3, result: 'Kilpailijat kasvattavat etumatkaansa. Asiakkaat valittavat hitaasta palvelusta.', next: 'fraud_crisis' },
+            { title: 'Pienempi Pilotti (€500K)', desc: 'Testaa ensin pienellä budjetilla', ai: true, money: -500000, customers: 1000, fraud: -0.002, satisfaction: 2, result: 'Pilotti onnistui! Odotettu ROI on 340%.', next: 'fraud_crisis' }
+          ]
+        },
+        { id: 'fraud_crisis', title: 'Petos-aalto', icon: '🚨',
+          description: 'Organisoitu rikollisryhmä hyökkää! Satoja väärennettyjä korvausvaatimuksia.',
+          options: [
+            { title: 'AI-Agentit Tunnistavat', desc: 'Analysoi kaikki automaattisesti', ai: true, money: 500000, customers: 2000, fraud: -0.015, satisfaction: 10, result: 'AI tunnisti 94% petoksista! Säästit €3.2M!', next: 'customer_experience' },
+            { title: 'Manuaalinen Tarkistus', desc: 'Palkkaa lisää työntekijöitä', ai: false, money: -800000, customers: -15000, fraud: -0.008, satisfaction: -15, result: 'Tyytyväisyys romahti. Jotkut petokset pääsivät läpi.', next: 'customer_experience' },
+            { title: 'Yhdistelmäratkaisu', desc: 'AI + ihmistarkistus', ai: true, money: 200000, customers: -5000, fraud: -0.012, satisfaction: 5, result: 'Tehokas kompromissi. Petokset vähenivät merkittävästi.', next: 'customer_experience' }
+          ]
+        },
+        { id: 'customer_experience', title: 'Asiakaskokemus', icon: '💬',
+          description: 'Asiakkaat odottavat välitöntä palvelua 24/7.',
+          options: [
+            { title: 'AI-Chatboti 24/7', desc: 'Vastaa kysymyksiin sekunneissa', ai: true, money: -300000, customers: 15000, fraud: 0, satisfaction: 15, result: 'Chatbot palvelee 5000 kyselyä/päivä!', next: 'pricing_ai' },
+            { title: 'Perinteinen Puhelinpalvelu', desc: 'Ihmiset palvelevat', ai: false, money: -500000, customers: -20000, fraud: 0, satisfaction: -10, result: 'Nuoret asiakkaat siirtyvät kilpailijalle.', next: 'pricing_ai' },
+            { title: 'Chatbot + Oma Asiavastaava', desc: 'Yhdistelmä parhaista puolista', ai: true, money: -400000, customers: 8000, fraud: 0, satisfaction: 12, result: 'Asiakkaat rakastavat välitöntä apua!', next: 'pricing_ai' }
+          ]
+        },
+        { id: 'pricing_ai', title: 'Dynaaminen Hinnoittelu', icon: '💰',
+          description: 'Hinnoittele vakuutukset reaaliaikaisesti riskiprofiilin mukaan.',
+          options: [
+            { title: 'Täysi Dynaaminen', desc: 'Jokainen maksaa riskinsä mukaan', ai: true, money: 3000000, customers: -30000, fraud: 0, satisfaction: -25, result: 'Tulot kasvavat 30%, mutta "riskialttiit" asiakkaat lähtevät.', next: 'expansion' },
+            { title: 'Kohtuullinen Hinnoittelu', desc: 'Tasapainoinen lähestymistapa', ai: true, money: 1500000, customers: 5000, fraud: 0, satisfaction: 5, result: 'Viisas kompromissi. Teknologia auttaa, asiakkaat tuntevat olonsa turvalliseksi.', next: 'expansion' },
+            { title: 'Sama Hinta Kaikille', desc: 'Perinteinen hinnoittelu', ai: false, money: 0, customers: 0, fraud: 0, satisfaction: 5, result: 'Yksinkertainen. Kilpailijat vievät parhaat asiakkaat.', next: 'expansion' }
+          ]
+        },
+        { id: 'expansion', title: 'Kansainvälistyminen', icon: '🌍',
+          description: 'Mahdollisuus laajentaa Baltiaan.',
+          options: [
+            { title: 'AI-Pohjainen Laajentuminen', desc: 'Nopea markkinoille automaatiolla', ai: true, money: 4000000, customers: 80000, fraud: -0.003, satisfaction: 8, result: 'Baltian markkinaosuus 15% ensimmäisenä vuonna!', next: 'final' },
+            { title: 'Hidas Laajentuminen', desc: 'Perinteinen lähestymistapa', ai: false, money: 500000, customers: 15000, fraud: 0, satisfaction: 2, result: 'Varovainen. Kilpailijat vievät markkinaosuutta.', next: 'final' },
+            { title: 'Yhteistyökumppani', desc: 'Osta paikallinen yhtiö', ai: true, money: -5000000, customers: 50000, fraud: -0.002, satisfaction: 0, result: 'Kallis mutta tehokas. Jalansija Baltiassa varmistettu.', next: 'final' }
+          ]
+        },
+        { id: 'final', title: 'Vuosi 2030 - Tulokset', icon: '🏆',
+          description: 'Viisi vuotta on kulunut. Katsotaan, mihin päätöksesi johtivat!',
+          options: [{ title: 'Näytä Tulokset', desc: '', money: 0, customers: 0, fraud: 0, satisfaction: 0, result: 'calculate', next: 'game_over' }]
+        }
+      ]
+    };
+
+    function formatMoney(amount) {
+      if (amount >= 1000000) return '€' + (amount / 1000000).toFixed(1) + 'M';
+      return '€' + (amount / 1000).toFixed(0) + 'K';
+    }
+
+    function formatCustomers(amount) {
+      if (amount >= 1000000) return (amount / 1000000).toFixed(1) + 'M';
+      return (amount / 1000).toFixed(0) + 'K';
+    }
+
+    function formatPercent(val) {
+      return (val * 100).toFixed(1) + '%';
+    }
+
+    function updateStats() {
+      document.getElementById('year').textContent = state.year;
+      const moneyEl = document.getElementById('money');
+      moneyEl.textContent = formatMoney(state.money);
+      moneyEl.className = 'stat-value ' + (state.money >= 10000000 ? '' : (state.money >= 5000000 ? 'warning' : 'danger'));
+      const fraudEl = document.getElementById('fraud');
+      fraudEl.textContent = formatPercent(state.fraudRate);
+      fraudEl.className = 'stat-value ' + (state.fraudRate <= 0.02 ? '' : (state.fraudRate <= 0.03 ? 'warning' : 'danger'));
+      const satEl = document.getElementById('satisfaction');
+      satEl.textContent = Math.round(state.satisfaction) + '%';
+      satEl.className = 'stat-value ' + (state.satisfaction >= 70 ? '' : (state.satisfaction >= 50 ? 'warning' : 'danger'));
+      document.getElementById('customers').textContent = formatCustomers(state.customers);
+      document.getElementById('progress').style.width = (state.yearProgress / 5 * 100) + '%';
+    }
+
+    function showScenario(scenarioId) {
+      state.currentScenario = scenarioId;
+      const scenario = state.scenarios.find(s => s.id === scenarioId);
+      state.totalScenarios++;
+      updateStats();
+
+      let optionsHtml = '';
+      scenario.options.forEach((opt, idx) => {
+        const aiClass = opt.ai ? 'ai-option' : '';
+        const aiBadge = opt.ai ? '<span class="ai-badge">AI-AVUSTEINEN</span>' : '';
+        const moneyClass = opt.money >= 0 ? 'positive' : 'negative';
+        const customersClass = opt.customers >= 0 ? 'positive' : 'negative';
+        
+        optionsHtml += `
+          <div class="option-btn ${aiClass}" onclick="selectOption(${idx})">
+            <div class="option-title">${aiBadge}${opt.title}</div>
+            <div class="option-desc">${opt.desc}</div>
+            <div class="option-stats">
+              <span class="option-stat ${moneyClass}">${opt.money >= 0 ? '+' : ''}${formatMoney(opt.money)}</span>
+              <span class="option-stat ${customersClass}">${opt.customers >= 0 ? '+' : ''}${formatCustomers(opt.customers)}</span>
+              ${opt.fraud !== 0 ? `<span class="option-stat ${opt.fraud < 0 ? 'positive' : 'negative'}">${opt.fraud < 0 ? '-' : '+'}${formatPercent(Math.abs(opt.fraud))}</span>` : ''}
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('game-content').innerHTML = `
+        <div class="scenario-card">
+          <div class="scenario-title"><span class="scenario-icon">${scenario.icon}</span>${scenario.title}</div>
+          <div class="scenario-description">${scenario.description}</div>
+          <div class="options">${optionsHtml}</div>
+        </div>
+      `;
+    }
+
+    function selectOption(idx) {
+      const scenario = state.scenarios.find(s => s.id === state.currentScenario);
+      const option = scenario.options[idx];
+
+      state.money += option.money;
+      state.customers += option.customers;
+      state.fraudRate = Math.max(0, Math.min(0.1, state.fraudRate + option.fraud));
+      state.satisfaction = Math.max(0, Math.min(100, state.satisfaction + option.satisfaction));
+      
+      if (option.ai) state.goodDecisions++;
+      if (option.fraud < 0) state.totalFraudCaught += Math.abs(option.fraud);
+
+      if (option.result === 'calculate') {
+        state.year = 2030;
+        state.yearProgress = 5;
+        updateStats();
+        showGameOver();
+        return;
+      }
+
+      const comparisonMoney = option.ai ? option.money * 2.5 : option.money;
+
+      document.getElementById('game-content').innerHTML = `
+        <div class="result-card">
+          <div class="result-header">
+            <span class="result-icon">${option.ai ? '🤖✨' : '📋'}</span>
+            <div><div class="result-title">${option.ai ? 'AI-Toiminto!' : 'Perinteinen'}</div><div style="color: rgba(255,255,255,0.6)">${option.title}</div></div>
+          </div>
+          <p style="font-size: 1.1rem; line-height: 1.8; margin: 20px 0;">${option.result}</p>
+          <div class="result-comparison">
+            <div class="comparison-box ai">
+              <div class="comparison-label">Tämä päätös (AI)</div>
+              <div class="comparison-value ${option.money >= 0 ? 'positive' : 'negative'}">${formatMoney(option.money)}</div>
+            </div>
+            <div class="comparison-box human">
+              <div class="comparison-label">Ilman AI:ta (arvio)</div>
+              <div class="comparison-value ${comparisonMoney >= 0 ? 'positive' : 'negative'}">${formatMoney(comparisonMoney)}</div>
+            </div>
+          </div>
+          <button class="continue-btn" onclick="showScenario('${option.next}')">Jatka →</button>
+        </div>
+      `;
+    }
+
+    function showGameOver() {
+      const totalProfit = state.money - 10000000;
+      const customerGrowth = ((state.customers - 100000) / 1000);
+      const aiScore = (state.goodDecisions / state.totalScenarios * 100);
+      
+      let title, message;
+      const isWin = totalProfit > 8000000 && customerGrowth > 50 && aiScore > 70;
+      
+      if (isWin) {
+        title = '🏆 MARKKINAJOHTAJA!';
+        message = 'Loistava! Yhtiö on Euroopan johtava vakuutusyhtiö!';
+      } else if (totalProfit > 3000000 && customerGrowth > 0 && aiScore > 40) {
+        title = '⭐ KESKINKERTAINEN MENESTYS';
+        message = 'Yhtiö pärjää hyvin. Kilpailuetu oli saavutettavissa.';
+      } else {
+        title = '⚠️ KRIISI EDESSÄ';
+        message = 'Yhtiö kamppailee. AI-investoinnit olisivat auttaneet.';
+      }
+
+      document.getElementById('game-content').innerHTML = `
+        <div class="game-over">
+          <h2 class="${isWin ? 'win' : ''}">${title}</h2>
+          <p style="font-size: 1.2rem; color: rgba(255,255,255,0.8); margin: 20px 0;">${message}</p>
+          <div class="final-score">${formatMoney(state.money)}</div>
+          <div class="final-stats">
+            <div class="final-stat">
+              <div class="final-stat-value" style="color: ${totalProfit >= 0 ? '#00ff88' : '#ff4757'}">${totalProfit >= 0 ? '+' : ''}${formatMoney(totalProfit)}</div>
+              <div class="final-stat-label">Kokonaistulos</div>
+            </div>
+            <div class="final-stat">
+              <div class="final-stat-value">+${customerGrowth.toFixed(0)}K</div>
+              <div class="final-stat-label">Asiakaskasvu</div>
+            </div>
+            <div class="final-stat">
+              <div class="final-stat-value">${aiScore.toFixed(0)}%</div>
+              <div class="final-stat-label">AI-Päätökset</div>
+            </div>
+          </div>
+          <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; margin-top: 30px;">
+            <h3 style="margin-bottom: 10px;">📊 Opetukset</h3>
+            <p style="color: rgba(255,255,255,0.7); text-align: left; line-height: 2;">
+              • AI nopeuttaa käsittelyn <strong>10x</strong><br>
+              • Petostenhavaitseminen paranee <strong>340%</strong><br>
+              • Dynaaminen hinnoittelu tuottaa <strong>30%</strong> enemmän<br>
+              • Asiakastyytyväisyys kasvaa <strong>24/7</strong>-palvelulla
+            </p>
+          </div>
+          <button class="restart-btn" onclick="location.reload()">🔄 Uudelleen</button>
+        </div>
+      `;
+    }
+
+    showScenario('intro');
+  </script>
+</body>
+</html>
