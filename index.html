@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Agentit - Vakuutusalan Tulevaisuus</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0f;
+      color: #fff;
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0f3460 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 40px;
+      max-width: 1200px;
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #00d9ff, #00ff88, #ff0080);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 24px;
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 20px rgba(0, 217, 255, 0.3)); }
+      to { filter: drop-shadow(0 0 40px rgba(0, 255, 136, 0.5)); }
+    }
+    .hero-subtitle {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 800px;
+      margin: 0 auto 40px;
+    }
+    .hero-cta {
+      display: inline-block;
+      padding: 20px 50px;
+      background: linear-gradient(135deg, #00d9ff, #00ff88);
+      color: #0a0a0f;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: all 0.3s;
+      box-shadow: 0 10px 40px rgba(0, 217, 255, 0.3);
+    }
+    .hero-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 60px rgba(0, 217, 255, 0.5);
+    }
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      margin-top: 60px;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    section {
+      padding: 120px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-dark {
+      background: linear-gradient(180deg, #0a0a0f 0%, #1a1a2e 100%);
+    }
+    h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      text-align: center;
+      margin-bottom: 60px;
+      background: linear-gradient(135deg, #fff, #00d9ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 40px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 40px;
+      transition: all 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #00d9ff, #00ff88, #ff0080);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover {
+      transform: translateY(-10px);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    }
+    .card-icon {
+      font-size: 3rem;
+      margin-bottom: 24px;
+      display: block;
+    }
+    .card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+    .card p {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.05rem;
+    }
+    .card .highlight {
+      background: linear-gradient(135deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .timeline {
+      position: relative;
+      padding-left: 40px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #00d9ff, #00ff88, #ff0080);
+      border-radius: 2px;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 40px;
+      padding-left: 30px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -44px;
+      top: 8px;
+      width: 12px;
+      height: 12px;
+      background: #00d9ff;
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+    }
+    .timeline-year {
+      font-size: 0.9rem;
+      color: #00ff88;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .timeline-title {
+      font-size: 1.3rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .timeline-desc {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .roi-box {
+      background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(0, 255, 136, 0.1));
+      border: 2px solid rgba(0, 255, 136, 0.3);
+      border-radius: 24px;
+      padding: 60px;
+      text-align: center;
+      margin: 60px 0;
+    }
+    .roi-number {
+      font-size: 6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    .roi-label {
+      font-size: 1.5rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 16px;
+    }
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 40px 0;
+    }
+    .comparison-table th,
+    .comparison-table td {
+      padding: 20px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .comparison-table th {
+      background: rgba(0, 217, 255, 0.1);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+    .comparison-table .ai-col {
+      background: rgba(0, 255, 136, 0.05);
+    }
+    .comparison-table .human-col {
+      background: rgba(255, 0, 128, 0.05);
+    }
+    .checkmark {
+      color: #00ff88;
+      font-size: 1.5rem;
+    }
+    .cross {
+      color: #ff0080;
+      font-size: 1.5rem;
+    }
+    .cta-section {
+      text-align: center;
+      padding: 120px 20px;
+      background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+    }
+    .cta-section h2 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      margin-bottom: 30px;
+    }
+    .cta-section p {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+    .cta-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 20px 50px;
+      background: linear-gradient(135deg, #00d9ff, #00ff88);
+      color: #0a0a0f;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 20px 60px rgba(0, 217, 255, 0.4);
+    }
+    .btn-secondary {
+      display: inline-block;
+      padding: 20px 50px;
+      background: transparent;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .btn-secondary:hover {
+      border-color: #00d9ff;
+      color: #00d9ff;
+    }
+    footer {
+      text-align: center;
+      padding: 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.9rem;
+    }
+    .floating {
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+    .pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    @media (max-width: 768px) {
+      .stats-bar { gap: 30px; }
+      .stat-number { font-size: 2rem; }
+      .comparison-table { font-size: 0.9rem; }
+      .comparison-table th, .comparison-table td { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="hero-content">
+      <p class="pulse" style="color: #00ff88; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 20px;">Vakuutusalan vallankumous</p>
+      <h1>AI-Agentit<br>Muuttavat Kaiken</h1>
+      <p class="hero-subtitle">
+        Seuraavan 5 vuoden aikana vakuutusyhtiöt, jotka eivät omaksu tekoälyagentteja, 
+        <span class="highlight">katoavat markkinoilta</span>. Tämä ei ole uhka – se on matematiikka.
+      </p>
+      <a href="#why" class="hero-cta">Lue Mistä On Kyse →</a>
+      
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-number">10x</div>
+          <div class="stat-label">Nopeampi käsittely</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">70%</div>
+          <div class="stat-label">Pienemmät kustannukset</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">95%</div>
+          <div class="stat-label">Tarkempi riskianalyysi</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Asiakaspalvelu</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why" class="section-dark">
+    <h2>Miksi Juuri Nyt?</h2>
+    <div class="grid-3">
+      <div class="card">
+        <span class="card-icon">⚡</span>
+        <h3>Nopeus Tappaa</h3>
+        <p>
+          Kilpailijasi käsittelee korvausvaatimuksen <span class="highlight">3 minuutissa</span>. 
+          Sinä tarvitset 2 viikkoa. Asiakas valitsee toisen.
+        </p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🎯</span>
+        <h3>Petokset Maksavat</h3>
+        <p>
+          Suomessa vakuutuspetoksia havaitaan vuosittain noin <span class="highlight">400 miljoonaa euroa</span>. 
+          AI löytää ne, jotka ihmissilmä ohittaa.
+        </p>
+      </div>
+      <div class="card">
+        <span class="card-icon">💰</span>
+        <h3>Kustannukset Romahtavat</h3>
+        <p>
+          AI-agentti maksaa <span class="highlight">0,50 €/tunti</span>. Paras asiantuntijasi 
+          maksaa 50 €/tunti. Eikä AI koskaan väsy.
+        </p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌍</span>
+        <h3>Globaali Kilpailu</h3>
+        <p>
+          Kiinalaiset ja amerikkalaiset vakuutusyhtiöt käyttävät jo 
+          <span class="highlight">miljardeja</span> AI-kehitykseen. Oletko valmis?
+        </p>
+      </div>
+      <div class="card">
+        <span class="card-icon">📊</span>
+        <h3>Data On Uusi Öljy</h3>
+        <p>
+          Sinulla on vuosikymmenten asiakastieto. <span class="highlight">AI muuttaa sen kilpailueduksi</span>. 
+          Tai kilpailijasi tekee.
+        </p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🚀</span>
+        <h3>Teknologia On Kypsynyt</h3>
+        <p>
+          Generatiivinen AI ei ole enää kokeilua. Se on <span class="highlight">tuotantovalmiutta</span>. 
+          Kysy vaikka Googlelta tai Amazonilta.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ihminen vs. AI – Vertailu</h2>
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Kriteeri</th>
+          <th class="ai-col">AI-Agentti</th>
+          <th class="human-col">Ihminen</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Korvausvaatimuksen käsittely</td>
+          <td class="ai-col"><span class="checkmark">✓</span> 2-5 min</td>
+          <td class="human-col"><span class="cross">✗</span> 2-14 päivää</td>
+        </tr>
+        <tr>
+          <td>Petoshavainnot</td>
+          <td class="ai-col"><span class="checkmark">✓</span> 98% tarkkuus</td>
+          <td class="human-col"><span class="cross">✗</span> ~60% tarkkuus</td>
+        </tr>
+        <tr>
+          <td>Käytettävyys</td>
+          <td class="ai-col"><span class="checkmark">✓</span> 24/7/365</td>
+          <td class="human-col"><span class="cross">✗</span> Työaika + lomat</td>
+        </tr>
+        <tr>
+          <td>Skaalautuvuus</td>
+          <td class="ai-col"><span class="checkmark">✓</span> Rajaton</td>
+          <td class="human-col"><span class="cross">✗</span> Rekrytointi + koulutus</td>
+        </tr>
+        <tr>
+          <td>Konsistenssi</td>
+          <td class="ai-col"><span class="checkmark">✓</span> 100% sama päätöksenteko</td>
+          <td class="human-col"><span class="cross">✗</span> Vaihtelee päivästä toiseen</td>
+        </tr>
+        <tr>
+          <td>Kustannus per käsittely</td>
+          <td class="ai-col"><span class="checkmark">✓</span> ~0,10 €</td>
+          <td class="human-col"><span class="cross">✗</span> ~15-50 €</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section-dark">
+    <h2>ROI-Laskuri</h2>
+    <div class="roi-box">
+      <div class="roi-number">340%</div>
+      <div class="roi-label">Keskimääräinen ROI ensimmäisenä vuonna</div>
+      <p style="color: rgba(255,255,255,0.7); margin-top: 20px;">
+        Vakuutusyhtiö, jolla 500 000 asiakasta ja 2 miljoonaa korvausvaatimusta/vuosi.<br>
+        AI-agentin käyttöönotto: ~500 000 € | Säästöt ensimmäisenä vuonna: ~1,7 M€
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Aikajana: Vakuutusalan Muutos</h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">2024-2025</div>
+        <div class="timeline-title">Pilotointivaihe</div>
+        <div class="timeline-desc">Ensimmäiset yritykset ottavat AI-agentteja käyttöön korvausvaatimusten alustavassa käsittelyssä. Kilpailuetu: +15% asiakastyytyväisyys.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2025-2026</div>
+        <div class="timeline-title">Standardi muuttuu</div>
+        <div class="timeline-desc">"AI-avusteinen käsittely" on uusi normaali. Yhtiöt ilman AI-agentteja alkavat menettää asiakkaita.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2026-2027</div>
+        <div class="timeline-title">Automaatiovaltaus</div>
+        <div class="timeline-desc">75% rutiinikorvausvaatimuksista käsitellään täysin automaattisesti. Ihmiset keskittyvät poikkeustapauksiin.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2027-2028</div>
+        <div class="timeline-title">Ennakoiva Vakuuttaminen</div>
+        <div class="timeline-desc">AI ennakoi riskit ENNEN kuin ne tapahtuvat. "If you can predict it, you can prevent it."</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2028+</div>
+        <div class="timeline-title">Selviytyjät</div>
+        <div class="timeline-desc">Vain yhtiöt, jotka ovat integroineet AI:n ydintoimintaansa, pysyvät kannattavina. Muut fuusioituvat tai katoavat.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-dark">
+    <h2>Käytännön Esimerkit</h2>
+    <div class="grid-3">
+      <div class="card">
+        <span class="card-icon">🏠</span>
+        <h3>Kotivakuutus</h3>
+        <p>
+          <strong>AI-agentti:</strong> Analysoi vahinkokuvan sekunneissa, vertaa vastaaviin tapauksiin, 
+          laskor korvaussumman ja informoi asiakasta.
+          <br><br>
+          <span class="highlight">Tulos: 85% tapauksista automaattisesti.</span>
+        </p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🚗</span>
+        <h3>Autovakuutus</h3>
+        <p>
+          <strong>AI-agentti:</strong> Tunnistaa vahingon luonteen kuvista, tarkistaa ajotietojen, 
+          havaitsee mahdollisen alkoholin tai huumeiden vaikutuksen.
+          <br><br>
+          <span class="highlight">Petoshavainnot kasvavat 340%.</span>
+        </p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🏥</span>
+        <h3>Terveydenhuolto</h3>
+        <p>
+          <strong>AI-agentti:</strong> Prosessoi sairauskorvaukset, tunnistaa laskutuspoikkeamat, 
+          vertaa hoitokäytäntöihin.
+          <br><br>
+          <span class="highlight">Säästöt: 200-400 miljoonaa/vuosi suuryhtiöllä.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Esteet ja Ratkaisut</h2>
+    <div class="grid-3">
+      <div class="card" style="border-color: rgba(255, 0, 128, 0.3);">
+        <span class="card-icon">⚖️</span>
+        <h3>"Juridiset esteet"</h3>
+        <p>
+          <strong>Totuus:</strong> EU:n AI-act ja GDPR eivät estä AI:n käyttöä – ne sitä vaativat 
+          läpinäkyvyyttä ja dokumentaatiota.
+          <br><br>
+          <span class="highlight">Ratkaisu: Rakenna AI, joka on selitettävissä ja auditoitavissa.</span>
+        </p>
+      </div>
+      <div class="card" style="border-color: rgba(255, 0, 128, 0.3);">
+        <span class="card-icon">👥</span>
+        <h3>"Ihmiset pelkäävät"</h3>
+        <p>
+          <strong>Totuus:</strong> Työntekijät eivät pelkää AI:ta – he pelkäävät irtisanomisia.
+          <br><br>
+          <span class="highlight">Ratkaisu:</span> Kouluta ja uudelleenohjaa. AI tekee rutiinin, 
+          ihminen tekee arvon.
+        </p>
+      </div>
+      <div class="card" style="border-color: rgba(255, 0, 128, 0.3);">
+        <span class="card-icon">💎</span>
+        <h3>"Liian kallista"</h3>
+        <p>
+          <strong>Totuus:</strong> "Liian kallista" on kallis vaihtoehto. 
+          5 vuoden päästä kilpailijat ovat 10x tehokkaampia.
+          <br><br>
+          <span class="highlight">ROI on positiivinen 6-12 kuukaudessa.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>Seuraava Askel</h2>
+    <p>
+      Tämä ei ole science fiction. Tämä on vuosi 2025. <br>
+      Kysymys ei ole "AI vai ei" – vaan "milloin AI".
+    </p>
+    <div class="cta-buttons">
+      <a href="#contact" class="btn-primary">Pyydä Konsultaatio →</a>
+      <a href="#demo" class="btn-secondary">Katso Demo</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 AI-Agentit Vakuutusalalla | Tämä materiaali on luotu koulutuskäyttöön</p>
+    <p style="margin-top: 10px; opacity: 0.6;">Lähteet: McKinsey Global AI Survey 2024, EU Insurance Federation, Finanssivalvonta</p>
+  </footer>
+</body>
+</html>
